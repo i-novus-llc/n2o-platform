@@ -32,16 +32,14 @@ public class JaxRsAcceptHeaderSorter extends AbstractPhaseInterceptor<Message> {
         processProtocolHeaders(message);
     }
 
-    @SuppressWarnings({"unchecked"})
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private void processProtocolHeaders(Message message) {
         Object protocolHeaders = message.get(PROTOCOL_HEADERS);
-        if (!(protocolHeaders instanceof Map))
+        if (!(protocolHeaders instanceof Map headers))
             return;
-        Map<Object, Object> headers = (Map<Object, Object>) protocolHeaders;
         Object accept = headers.get(ACCEPT);
-        if (!(accept instanceof List))
+        if (!(accept instanceof List list))
             return;
-        List<Object> list = (List<Object>) accept;
         processListOfAcceptHeaders(list);
     }
 
@@ -49,10 +47,8 @@ public class JaxRsAcceptHeaderSorter extends AbstractPhaseInterceptor<Message> {
         if (!headers.isEmpty()) {
             ListIterator<Object> iterator = headers.listIterator();
             while (iterator.hasNext()) {
-                Object next = iterator.next();
-                if (next instanceof String) {
-                    String s = sort((String) next);
-                    iterator.set(s);
+                if (iterator.next() instanceof String s) {
+                    iterator.set(sort(s));
                 }
             }
         }
@@ -60,8 +56,8 @@ public class JaxRsAcceptHeaderSorter extends AbstractPhaseInterceptor<Message> {
 
     private void processAcceptHeader(Message message) {
         Object o = message.get(ACCEPT);
-        if (o instanceof String && !((String) o).isBlank()) {
-            message.put(ACCEPT, sort((String) o));
+        if (o instanceof String s && !s.isBlank()) {
+            message.put(ACCEPT, sort(s));
         }
     }
 

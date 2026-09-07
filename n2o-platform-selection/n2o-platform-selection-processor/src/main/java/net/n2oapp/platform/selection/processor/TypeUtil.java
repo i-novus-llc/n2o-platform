@@ -13,16 +13,13 @@ final class TypeUtil {
     }
 
     static boolean containsTypeVariables(TypeMirror mirror) {
-        if (mirror instanceof TypeVariable)
-            return true;
-        if (mirror instanceof WildcardType) {
-            return containsTypeVariables(((WildcardType) mirror).getExtendsBound()) || containsTypeVariables(((WildcardType) mirror).getSuperBound());
-        }
-        if (mirror instanceof DeclaredType) {
-            List<? extends TypeMirror> args = ((DeclaredType) mirror).getTypeArguments();
-            return args.stream().anyMatch(TypeUtil::containsTypeVariables);
-        }
-        return false;
+        return switch (mirror) {
+            case null -> false;
+            case TypeVariable ignored -> true;
+            case WildcardType w -> containsTypeVariables(w.getExtendsBound()) || containsTypeVariables(w.getSuperBound());
+            case DeclaredType d -> d.getTypeArguments().stream().anyMatch(TypeUtil::containsTypeVariables);
+            default -> false;
+        };
     }
 
 }

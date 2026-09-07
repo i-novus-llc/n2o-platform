@@ -86,7 +86,7 @@ public class SelectionProcessor extends AbstractProcessor {
         for (Map.Entry<Element, List<Element>> entry : toposort) {
             if (init(metalist, entry))
                 return false;
-            index.put(entry.getKey(), metalist.get(metalist.size() - 1));
+            index.put(entry.getKey(), metalist.getLast());
         }
         for (SelectionMeta meta : metalist) {
             List<Element> children = toposort.stream().filter(elem -> elem.getKey().equals(meta.getTarget())).findFirst().orElseThrow().getValue();
@@ -148,7 +148,7 @@ public class SelectionProcessor extends AbstractProcessor {
                     property.isWithNestedJoiner(),
                     property.joinOnly()
                 );
-            } catch (RawUseException ignored) {
+            } catch (RawUseException _) {
                 processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw use unsupported", meta.getTarget());
             }
         }
@@ -194,7 +194,7 @@ public class SelectionProcessor extends AbstractProcessor {
                 withNestedJoiner,
                 joinOnly
             );
-        } catch (RawUseException ignored) {
+        } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw use unsupported", member);
         }
     }
@@ -254,7 +254,7 @@ public class SelectionProcessor extends AbstractProcessor {
         GenericSignature signature;
         try {
             signature = getGenericSignature(element, (DeclaredType) element.asType());
-        } catch (RawUseException ignored) {
+        } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw type usage not supported", element);
             return true;
         }
@@ -264,7 +264,7 @@ public class SelectionProcessor extends AbstractProcessor {
         SelectionMeta result;
         try {
             result = new SelectionMeta(element, parent, !entry.getValue().isEmpty(), signature, types, prefix);
-        } catch (RawUseException ignored) {
+        } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw type inheritance not permitted", element);
             return true;
         }

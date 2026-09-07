@@ -22,7 +22,7 @@ public class MissingGenericBean extends SpringBootCondition {
     @Override
     public ConditionOutcome getMatchOutcome(ConditionContext context, AnnotatedTypeMetadata metadata) {
 
-        if (metadata instanceof MethodMetadata) {
+        if (metadata instanceof MethodMetadata methodMetadata) {
             ConditionMessage matchMessage = ConditionMessage.empty();
             matchMessage.andCondition(MissingGenericBean.class.getSimpleName())
                     .didNotFind("any beans").atAll();
@@ -37,7 +37,7 @@ public class MissingGenericBean extends SpringBootCondition {
             }
 
             try {
-                Type genericReturnType = Class.forName(((MethodMetadata) metadata).getDeclaringClassName()).getMethod(((MethodMetadata) metadata).getMethodName()).getGenericReturnType();
+                Type genericReturnType = Class.forName(methodMetadata.getDeclaringClassName()).getMethod(methodMetadata.getMethodName()).getGenericReturnType();
                 beanNamesForType = beanFactory.getBeanNamesForType(ResolvableType.forType(genericReturnType));
                 if (beanNamesForType.length == 0) {
                     return new ConditionOutcome(true, matchMessage);

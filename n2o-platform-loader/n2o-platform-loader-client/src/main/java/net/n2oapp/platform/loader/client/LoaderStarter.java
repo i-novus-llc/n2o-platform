@@ -51,7 +51,7 @@ public class LoaderStarter {
                         .map(LoaderReport.Fail::getCommand)
                         .collect(Collectors.toList()));
                 retries--;
-                ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor();
+                ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().factory());
                 try {
                     service.schedule(this::start, retriesInterval, TimeUnit.SECONDS);
                 } finally {

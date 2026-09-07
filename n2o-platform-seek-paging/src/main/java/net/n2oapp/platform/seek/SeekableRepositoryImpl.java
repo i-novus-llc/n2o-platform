@@ -95,11 +95,11 @@ public class SeekableRepositoryImpl<T> extends QuerydslJpaPredicateExecutor<T> i
             if (seekable.getPage() == LAST) {
                 Collections.reverse(result);
                 if (hasPrev) {
-                    result.remove(0);
+                    result.removeFirst();
                 }
             } else {
                 if (hasNext)
-                    result.remove(result.size() - 1);
+                    result.removeLast();
             }
         } else {
             List<EnrichedSeekPivot> pivots = makeList(orders, copyPivots(seekable));
@@ -109,13 +109,13 @@ public class SeekableRepositoryImpl<T> extends QuerydslJpaPredicateExecutor<T> i
             if (page == NEXT) {
                 hasNext = result.size() > seekable.getSize();
                 if (hasNext)
-                    result.remove(result.size() - 1);
+                    result.removeLast();
                 hasPrev = !new JPAQuery<>(entityManager).select(Expressions.ONE).from(path).where(inverseSeekPredicate(pivots, false), predicate).limit(1).fetch().isEmpty();
             } else if (page == PREV) {
                 hasPrev = result.size() > seekable.getSize();
                 Collections.reverse(result);
                 if (hasPrev)
-                    result.remove(0);
+                    result.removeFirst();
                 hasNext = !new JPAQuery<>(entityManager).select(Expressions.ONE).from(path).where(inverseSeekPredicate(pivots, true), predicate).limit(1).fetch().isEmpty();
             } else {
                 throw new IllegalStateException("Unexpected page enum: " + seekable.getPage());

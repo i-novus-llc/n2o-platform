@@ -129,7 +129,7 @@ public class ClientLoaderRunner {
             else
                 throw new IllegalArgumentException("Loader bean " + loaderClass + " not found");
         } else {
-            return loaders.get(0);
+            return loaders.getFirst();
         }
     }
 

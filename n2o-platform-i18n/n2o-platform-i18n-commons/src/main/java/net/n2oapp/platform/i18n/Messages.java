@@ -46,8 +46,8 @@ public class Messages {
      * @return Локализованное сообщение
      */
     public String getMessage(Exception exception) {
-        if (exception instanceof UserException)
-            return getMessage(exception.getMessage(), ((UserException)exception).getArgs());
+        if (exception instanceof UserException ue)
+            return getMessage(exception.getMessage(), ue.getArgs());
         else
             return getMessage(exception.getMessage());
     }

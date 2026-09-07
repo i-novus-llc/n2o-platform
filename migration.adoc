@@ -1,5 +1,12 @@
 = Инструкции по миграции
 
+== 8.0.0
+* Переход на Java 25.
+* Ключевые обновления зависимостей:
+** jacoco-maven-plugin 0.8.11=>0.8.14. Версия 0.8.11 не умеет инструментировать байткод Java 25 и падает с `Unsupported class file major version 69`.
+* *Важно!* Аннотационный процессор QueryDSL (`JPAAnnotationProcessor`) перестаёт автоматически обнаруживаться через `ServiceLoader` при компиляции с `--release 25` — Q-классы молча не генерируются (`package QEntity does not exist`). Затрагивает все модули с `querydsl-apt` (в платформе — `n2o-platform-seek-paging`, уже исправлено; в прикладных проектах с собственными Q-классами нужно поправить так же). Решение — явно указать процессор в `maven-compiler-plugin`: `<annotationProcessors><annotationProcessor>com.querydsl.apt.jpa.JPAAnnotationProcessor</annotationProcessor></annotationProcessors>`
+
+
 == 7.2.0
 * Из платформы исключён модуль `n2o-platform-web`, который использовался для трансляции пользовательских ошибок (`UserException`) от бекенда на фронтенд и отображение стектрейса на UI при непредвиденных ошибках REST-сервисов
 * Из dependency management платформы удалены зависимости N2O Framework (`n2o-spring-boot-starter`, `n2o-api`, `n2o-engine`, `n2o-config`, `n2o-access`) и свойство `n2o.version`.

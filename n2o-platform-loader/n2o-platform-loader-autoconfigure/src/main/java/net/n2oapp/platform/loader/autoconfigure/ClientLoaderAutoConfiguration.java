@@ -147,7 +147,7 @@ public class ClientLoaderAutoConfiguration {
             @Override
             @EventListener(ApplicationReadyEvent.class)
             public synchronized void start() {
-                ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor();
+                ScheduledExecutorService service = Executors.newSingleThreadScheduledExecutor(Thread.ofVirtual().factory());
                 try {
                     service.schedule(super::start, properties.getDelay(), TimeUnit.SECONDS);
                 } finally {
