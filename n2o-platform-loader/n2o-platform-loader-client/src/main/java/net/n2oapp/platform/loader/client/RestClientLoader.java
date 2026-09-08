@@ -35,7 +35,7 @@ public abstract class RestClientLoader<T> implements ClientLoader {
                 request,
                 String.class);
         if (!response.getStatusCode().is2xxSuccessful())
-            throw new LoadingException("Loading failed status " + response.getStatusCodeValue() + " response " + response.getBody());
+            throw new LoadingException("Loading failed status " + response.getStatusCode().value() + " response " + response.getBody());
     }
 
     protected MultiValueMap<String, String> getHeaders() {

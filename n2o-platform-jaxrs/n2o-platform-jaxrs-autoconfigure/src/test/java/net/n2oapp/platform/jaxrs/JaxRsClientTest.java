@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,8 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.data.domain.Sort.Direction.ASC;
 import static org.springframework.data.domain.Sort.Direction.DESC;
 
-@SpringBootApplication
-@SpringBootTest(classes = JaxRsClientTest.class,
+@SpringBootTest(classes = {Application.class, JaxRsClientTest.JaxRsClientTestConfig.class},
                 webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
                 properties = {"server.port=8423",
                 "n2o.ui.message.stacktrace=true"})

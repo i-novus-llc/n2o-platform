@@ -3,10 +3,11 @@ package net.n2oapp.platform.ms.autoconfigure.app;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointProperties;
-import org.springframework.boot.actuate.health.Status;
+import org.springframework.boot.health.contributor.Status;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 
 /**
  * Check that application can start successfully with certain properties when Consul Config is unavailable.
@@ -22,6 +23,7 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
                 "spring.cloud.consul.host=invalidaddress", /// emulate unavailability
                 "management.health.consul.enabled=false"}) /// do not fail healthcheck if consul unavailable
 @EnableAutoConfiguration
+@AutoConfigureTestRestTemplate
 class ConsulUnavailableTest {
     @Autowired
     private TestRestTemplate restTemplate;
