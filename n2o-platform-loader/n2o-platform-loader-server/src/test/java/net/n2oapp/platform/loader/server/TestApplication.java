@@ -11,6 +11,11 @@ import java.util.List;
 @SpringBootApplication
 class TestApplication {
     @Bean
+    ObjectMapper objectMapper() {
+        return new ObjectMapper();
+    }
+
+    @Bean
     JacksonJsonProvider jsonProvider(ObjectMapper objectMapper) {
         return new JacksonJsonProvider(JacksonXmlBindJsonProvider.DEFAULT_ANNOTATIONS);
     }
