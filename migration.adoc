@@ -2,7 +2,9 @@
 
 == 8.0.0
 * Переход на Spring Boot 4.1.1. Официальный миграционный гайд: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide
-** Ключевые обновления зависимостей: CXF 4.1.3=>4.2.3, Spring Cloud Dependencies 2025.0.0=>2025.1.2.
+* Ключевые обновления зависимостей:
+** CXF 4.1.3=>4.2.3,
+** Spring Cloud Dependencies 2025.0.0=>2025.1.2.
 ** *Важно!* Spring Boot 4 разнёс часть автоконфигураций по отдельным модулям, которые раньше подключались транзитивно. Могут понадобиться явные зависимости: `spring-boot-health` (health-индикаторы), `spring-boot-security` (`SecurityAutoConfiguration`), `spring-boot-liquibase` (`LiquibaseAutoConfiguration`), `spring-boot-jackson` (`JacksonAutoConfiguration`), `spring-boot-restclient` (`RestClient`/`RestClientCustomizer`), `spring-boot-micrometer-tracing-brave`.
 ** *Важно!* Переехали пакеты (список неполный, актуально при прямых импортах): +
 `org.springframework.boot.actuate.health.*` => `org.springframework.boot.health.contributor.*` +
@@ -14,7 +16,7 @@
 `org.springframework.boot.web.client.RestTemplateCustomizer` => `org.springframework.boot.restclient.RestTemplateCustomizer`
 ** *Важно!* `SecurityAutoConfiguration` разделена на три класса: `SecurityAutoConfiguration`, `UserDetailsServiceAutoConfiguration`, `ServletWebSecurityAutoConfiguration`. Приложения, отключающие security через `@SpringBootApplication(exclude = SecurityAutoConfiguration.class)`, должны при полном отключении security исключить все три класса.
 ** `ResponseEntity.getStatusCodeValue()` удалён, использовать `getStatusCode().value()`.
-* В `n2o-platform-loader-client` `RestTemplate` заменён на `RestClient`. *Важно!* Бин `clientLoaderRestTemplate` переименован в `clientLoaderRestClient`, `RestTemplateCustomizer` заменён на `RestClientCustomizer`; конструкторы `RestClientLoader`/`JsonClientLoader` теперь принимают `RestClient` вместо `RestOperations`.
+* `RestTemplate` заменён на `RestClient`. *Важно!* Бин `clientLoaderRestTemplate` переименован в `clientLoaderRestClient`, `RestTemplateCustomizer` заменён на `RestClientCustomizer`; конструкторы `RestClientLoader`/`JsonClientLoader` теперь принимают `RestClient` вместо `RestOperations`.
 
 
 == 7.2.0
