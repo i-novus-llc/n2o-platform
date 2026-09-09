@@ -1,10 +1,9 @@
 package net.n2oapp.platform.loader.client;
 
 import org.springframework.core.io.Resource;
-import org.springframework.http.HttpEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestClient;
 
 import java.net.URI;
 
@@ -14,26 +13,31 @@ import java.net.URI;
  * @param <T> Тип данных
  */
 public abstract class RestClientLoader<T> implements ClientLoader {
-    private RestOperations restTemplate;
+    private RestClient restClient;
     private String endpointPattern = "/loaders/{subject}/{target}";
 
-    public RestClientLoader(RestOperations restTemplate) {
-        this.restTemplate = restTemplate;
+    public RestClientLoader(RestClient restClient) {
+        this.restClient = restClient;
     }
 
-    public RestClientLoader(RestOperations restTemplate, String endpointPattern) {
-        this.restTemplate = restTemplate;
+    public RestClientLoader(RestClient restClient, String endpointPattern) {
+        this.restClient = restClient;
         this.endpointPattern = endpointPattern;
     }
 
     @Override
     public void load(URI server, String subject, String target, Resource file) {
         T data = getData(file);
-        HttpEntity<T> request = new HttpEntity<>(data, getHeaders());
-        ResponseEntity<String> response = restTemplate.postForEntity(
-                getUrl(server, subject, target),
-                request,
-                String.class);
+        MultiValueMap<String, String> extraHeaders = getHeaders();
+        ResponseEntity<String> response = restClient.post()
+                .uri(getUrl(server, subject, target))
+                .headers(headers -> {
+                    if (extraHeaders != null)
+                        extraHeaders.forEach(headers::addAll);
+                })
+                .body(data)
+                .retrieve()
+                .toEntity(String.class);
         if (!response.getStatusCode().is2xxSuccessful())
             throw new LoadingException("Loading failed status " + response.getStatusCode().value() + " response " + response.getBody());
     }
@@ -51,8 +55,8 @@ public abstract class RestClientLoader<T> implements ClientLoader {
         return serverUrl + endpointPattern.replace("{subject}", subject).replace("{target}", target);
     }
 
-    public RestOperations getRestTemplate() {
-        return restTemplate;
+    public RestClient getRestClient() {
+        return restClient;
     }
 
     public void setEndpointPattern(String endpointPattern) {

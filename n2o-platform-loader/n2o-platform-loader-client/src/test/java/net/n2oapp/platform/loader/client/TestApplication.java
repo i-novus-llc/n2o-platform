@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -16,7 +16,7 @@ class TestApplication {
 
     @Bean
     JsonClientLoader jsonClientLoader() {
-        return new JsonClientLoader(new RestTemplate());
+        return new JsonClientLoader(RestClient.create());
     }
 
     @Bean

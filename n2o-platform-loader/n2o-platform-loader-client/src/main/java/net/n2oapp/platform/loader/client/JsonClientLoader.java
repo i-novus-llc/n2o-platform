@@ -6,7 +6,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.util.PropertyPlaceholderHelper;
-import org.springframework.web.client.RestOperations;
+import org.springframework.web.client.RestClient;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -26,8 +26,8 @@ public class JsonClientLoader extends RestClientLoader<String> {
     @Autowired
     private ConfigurableEnvironment environment;
 
-    public JsonClientLoader(RestOperations restTemplate) {
-        super(restTemplate);
+    public JsonClientLoader(RestClient restClient) {
+        super(restClient);
     }
 
     @Override
