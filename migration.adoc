@@ -24,6 +24,10 @@
 конструкторы `RestClientLoader`/`JsonClientLoader` теперь принимают `RestClient` вместо `RestOperations`.
 ** Для доступа к клиенту загрузчика вызывайте `getRestClient()` вместо `getRestTemplate()`.
 ** Вместо `AuthRestTemplate` создайте `RestClient` и зарегистрируйте `AuthClientHttpRequestInterceptor` через `requestInterceptor(...)`, передав ему карту контекстов авторизации.
+* Стартер `n2o-platform-starter-ms` подключает экспорт трейсов через `spring-boot-starter-zipkin`.
+** Перенесите адрес коллектора из `management.zipkin.tracing.endpoint` в `management.tracing.export.zipkin.endpoint`.
+** Для отключения экспорта и передачи контекста трассировки в Spring Boot используйте `management.tracing.export.enabled=false`. Для отключения только экспорта в Zipkin используйте `management.tracing.export.zipkin.enabled=false`.
+** Для отключения компонентов Brave в клиенте и сервере CXF сохраните `management.tracing.enabled=false`.
 
 
 == 7.2.0

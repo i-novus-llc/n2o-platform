@@ -25,7 +25,6 @@
         <loki-logback-appender.version>2.0.0</loki-logback-appender.version>
         <google-guava.version>31.1-jre</google-guava.version>
         <joda-convert.version>2.2.1</joda-convert.version>
-        <zipkin-reporter.version>2.16.3</zipkin-reporter.version>
         <logstash.logback.version>8.1</logstash.logback.version>
     </properties>
 
@@ -351,12 +350,6 @@
             </dependency>
 
             <!-- Observability -->
-            <dependency>
-                <groupId>io.zipkin.reporter2</groupId>
-                <artifactId>zipkin-reporter-brave</artifactId>
-                <version>${zipkin-reporter.version}</version>
-            </dependency>
-
             <dependency>
                 <groupId>com.github.loki4j</groupId>
                 <artifactId>loki-logback-appender</artifactId>

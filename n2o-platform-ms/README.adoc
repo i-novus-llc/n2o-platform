@@ -91,8 +91,8 @@ Observability - это сочетание трёх видов информаци
 ----
 Здесь a3ff402df14af73e - trace id, bcf0404af2df178f - span id. О том, что это, можно почитать тут: https://docs.micrometer.io/tracing/reference/glossary.html
 
-Чтобы выключить сбор и отсылку трейсов в zipkin, нужно добавить в приложение настройку `management.tracing.enabled=false`.
-По умолчанию трейсы посылаются по адресу `http://localhost:9411/api/v2/spans`, который можно переопределить настройкой `management.zipkin.tracing.endpoint`.
+Чтобы отключить отправку спанов в Zipkin, задайте `management.tracing.export.zipkin.enabled=false`.
+Адрес коллектора задаётся свойством `management.tracing.export.zipkin.endpoint`. По умолчанию используется `http://localhost:9411/api/v2/spans`.
 Все настройки тут: https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html
 
 === Логирование
