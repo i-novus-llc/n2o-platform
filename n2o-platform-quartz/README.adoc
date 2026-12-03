@@ -10,19 +10,28 @@
 [source,xml]
 ----
 <dependency>
-  <groupId>net.n2oapp.platform</groupId>
-  <artifactId>n2o-platform-starter-quartz</artifactId>
+    <groupId>net.n2oapp.platform</groupId>
+    <artifactId>n2o-platform-starter-quartz</artifactId>
 </dependency>
 ----
 
-Для автоматического наката схемы базы данных необходимо добавить `quartz-init.xml` в базовый ChangeLog приложения.
+Стартер подключает автоконфигурацию Liquibase.
+Для автоматического наката схемы базы данных добавьте зависимость `org.liquibase:liquibase-core`
+[source,xml]
+----
+<dependency>
+    <groupId>org.liquibase</groupId>
+    <artifactId>liquibase-core</artifactId>
+</dependency>
+----
+и включите `quartz-init.xml` в базовый changelog приложения.
 
 [source,xml]
 ----
 <databaseChangeLog>
-        . . .
-        <include file="quartz-db/changelog/quartz-init.xml"/>
-        . . .
+    . . .
+    <include file="quartz-db/changelog/quartz-init.xml"/>
+    . . .
 </databaseChangeLog>
 ----
 = Использование
