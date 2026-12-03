@@ -9,7 +9,6 @@ import net.n2oapp.platform.loader.client.auth.ClientContext;
 import net.n2oapp.platform.loader.client.auth.OAuth2ClientContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfigureAfter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -17,22 +16,19 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.restclient.RestClientCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
-import org.springframework.http.converter.HttpMessageConverter;
 import org.springframework.http.converter.StringHttpMessageConverter;
 import org.springframework.web.client.RestClient;
 
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 @AutoConfiguration
@@ -46,11 +42,10 @@ public class ClientLoaderAutoConfiguration {
     @ConditionalOnMissingBean(name = "clientLoaderRestClient")
     public RestClient clientLoaderRestClient(@Autowired(required = false) List<RestClientCustomizer> customizers,
                                              @Autowired(required = false) Map<String, ClientContext> contextMap) {
-        List<HttpMessageConverter<?>> converters = new ArrayList<>();
-        converters.add(new StringHttpMessageConverter(StandardCharsets.UTF_8));
         RestClient.Builder builder = RestClient.builder()
                 .requestInterceptor(new AuthClientHttpRequestInterceptor(contextMap))
-                .messageConverters(converters);
+                .configureMessageConverters(converters -> converters.addCustomConverter(
+                        new StringHttpMessageConverter(StandardCharsets.UTF_8)));
         if (customizers != null)
             customizers.forEach(c -> c.customize(builder));
         return builder.build();

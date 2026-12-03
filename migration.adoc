@@ -3,8 +3,8 @@
 == 8.0.0
 * Переход на Spring Boot 4.1.1. Официальный миграционный гайд: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide
 * Ключевые обновления зависимостей:
-** CXF 4.1.3=>4.2.3,
-** Spring Cloud Dependencies 2025.0.0=>2025.1.2.
+** CXF 4.1.3 => 4.2.3
+** Spring Cloud Dependencies 2025.0.0 => 2025.1.2
 ** *Важно!* Spring Boot 4 разнёс часть автоконфигураций по отдельным модулям, которые раньше подключались транзитивно. Могут понадобиться явные зависимости: `spring-boot-health` (health-индикаторы), `spring-boot-security` (`SecurityAutoConfiguration`), `spring-boot-liquibase` (`LiquibaseAutoConfiguration`), `spring-boot-jackson` (`JacksonAutoConfiguration`), `spring-boot-restclient` (`RestClient`/`RestClientCustomizer`), `spring-boot-micrometer-tracing-brave`.
 ** *Важно!* Переехали пакеты (список неполный, актуально при прямых импортах): +
 `org.springframework.boot.actuate.health.*` => `org.springframework.boot.health.contributor.*` +
@@ -14,7 +14,9 @@
 `org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration` => `org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration` +
 `org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest` => `org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest` +
 `org.springframework.boot.web.client.RestTemplateCustomizer` => `org.springframework.boot.restclient.RestTemplateCustomizer`
-** *Важно!* `SecurityAutoConfiguration` разделена на три класса: `SecurityAutoConfiguration`, `UserDetailsServiceAutoConfiguration`, `ServletWebSecurityAutoConfiguration`. Приложения, отключающие security через `@SpringBootApplication(exclude = SecurityAutoConfiguration.class)`, должны при полном отключении security исключить все три класса.
+** *Важно!* `SecurityAutoConfiguration` разделена на три класса: `SecurityAutoConfiguration`, `UserDetailsServiceAutoConfiguration`, `ServletWebSecurityAutoConfiguration`.
+Приложения, отключающие security через `@SpringBootApplication(exclude = SecurityAutoConfiguration.class)`,
+должны при полном отключении security исключить все три класса.
 ** `ResponseEntity.getStatusCodeValue()` удалён, использовать `getStatusCode().value()`.
 * `RestTemplate` заменён на `RestClient`. *Важно!* Бин `clientLoaderRestTemplate` переименован в `clientLoaderRestClient`, `RestTemplateCustomizer` заменён на `RestClientCustomizer`; конструкторы `RestClientLoader`/`JsonClientLoader` теперь принимают `RestClient` вместо `RestOperations`.
 
@@ -36,20 +38,20 @@
 ```
 * Из dependency management платформы удалены зависимости N2O Framework
 (`n2o-spring-boot-starter`, `n2o-api`, `n2o-engine`, `n2o-config`, `n2o-access`) и свойство `n2o.version`.
-* Обновлён Spring Boot 3.5.3=>3.5.15
-* Обновлён Spring Cloud Dependencies 2025.0.0=>2025.0.3.
-Вместе с BOM обновляются версии `spring-cloud-*` 4.3.0=>4.3.3 и `feign` 13.6=>13.6.1.
+* Обновлён Spring Boot 3.5.3 => 3.5.15
+* Обновлён Spring Cloud Dependencies 2025.0.0 => 2025.0.3.
+Вместе с BOM обновляются версии `spring-cloud-*` 4.3.0 => 4.3.3 и `feign` 13.6 => 13.6.1.
 
 == 7.0.0
 * Переход на Java 21.
 * Ключевые обновления зависимостей:
-** Spring Boot 3.2=>3.5
+** Spring Boot 3.2 => 3.5
 *** https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.5-Release-Notes
 *** https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.4-Release-Notes
 *** https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.3-Release-Notes
-** Spring Cloud Dependencies 2023.0.3=>2025.0.0
-** loki-logback-appender 1.4.0=>2.0.0. Изменена xml схема конфигурации. Изменены дефолтные значения настроек. Добавлена настройка n2o.ms.loki.batch.size с дефолтным значением 1000. Данная настройка определяет количество сообщений в пакетах, отправляемых в Loki.
-** liquibase 4.24.0=>4.31.1.
+** Spring Cloud Dependencies 2023.0.3 => 2025.0.0
+** loki-logback-appender 1.4.0 => 2.0.0. Изменена xml схема конфигурации. Изменены дефолтные значения настроек. Добавлена настройка n2o.ms.loki.batch.size с дефолтным значением 1000. Данная настройка определяет количество сообщений в пакетах, отправляемых в Loki.
+** liquibase 4.24.0 => 4.31.1.
 *** *Важно!* Начиная с версии liquibase 4.30, была добавлена настройка `analytic-enabled` https://docs.liquibase.com/parameters/analytics-enabled.html. Данная настройка представлена в Spring Boot 3.5 в виде `spring.liquibase.analytics-enabled`. Эта настройка по дефолту true для бесплатной версии liquibase, что приводит к отправке аналитических данных о миграциях на сервера liquibase. Настройка была по дефолту отключена в стартерах n2-platform-starter-ms и n2-platform-starter-db-audit. Приложения, не использующие данные стартеры, должны явно указывать в конфигурациях `spring.liquibase.analytics-enabled=false`.
 *** https://loki4j.github.io/loki-logback-appender/docs/migration
 * *Важно!* Изменено поведение Spring data jpa: методы репозиториев, наследующиеся от JpaRepository<T, ID>, с @Query аннотациями на базе JPQL запросов должны начинать извлечение данных в конструкциях from от сущности T из сигнатуры JpaRepository.
