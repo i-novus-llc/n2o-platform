@@ -17,6 +17,9 @@
 ** *Важно!* `SecurityAutoConfiguration` разделена на три класса: `SecurityAutoConfiguration`, `UserDetailsServiceAutoConfiguration`, `ServletWebSecurityAutoConfiguration`.
 Приложения, отключающие security через `@SpringBootApplication(exclude = SecurityAutoConfiguration.class)`,
 должны при полном отключении security исключить все три класса.
+** Сервисы актуатора доступны без авторизации при стандартной конфигурации платформы.
+Если приложение подключает Spring Security напрямую, добавьте `org.springframework.boot:spring-boot-security`,
+чтобы стартер применил это правило. Разграничение доступа предполагается средствами окружения.
 ** `ResponseEntity.getStatusCodeValue()` удалён, использовать `getStatusCode().value()`.
 * `RestTemplate` заменён на `RestClient`.
 *Важно!* Бин `clientLoaderRestTemplate` переименован в `clientLoaderRestClient`,
