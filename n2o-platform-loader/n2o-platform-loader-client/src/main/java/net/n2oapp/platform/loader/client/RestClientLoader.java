@@ -13,7 +13,7 @@ import java.net.URI;
  * @param <T> Тип данных
  */
 public abstract class RestClientLoader<T> implements ClientLoader {
-    private RestClient restClient;
+    private final RestClient restClient;
     private String endpointPattern = "/loaders/{subject}/{target}";
 
     public RestClientLoader(RestClient restClient) {
@@ -29,15 +29,15 @@ public abstract class RestClientLoader<T> implements ClientLoader {
     public void load(URI server, String subject, String target, Resource file) {
         T data = getData(file);
         MultiValueMap<String, String> extraHeaders = getHeaders();
-        ResponseEntity<String> response = restClient.post()
+        RestClient.RequestBodySpec request = restClient.post()
                 .uri(getUrl(server, subject, target))
                 .headers(headers -> {
                     if (extraHeaders != null)
                         extraHeaders.forEach(headers::addAll);
-                })
-                .body(data)
-                .retrieve()
-                .toEntity(String.class);
+                });
+        if (data != null)
+            request.body(data);
+        ResponseEntity<String> response = request.retrieve().toEntity(String.class);
         if (!response.getStatusCode().is2xxSuccessful())
             throw new LoadingException("Loading failed status " + response.getStatusCode().value() + " response " + response.getBody());
     }
