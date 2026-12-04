@@ -6,6 +6,10 @@ include:
       - scheduled-checks.gitlab-ci.yml
 
 build and verify:
+  variables:
+    JDK_VERSION: 'jdk25'
+    NODE_VERSION: 'node24'
+    MAVEN_IMAGE_VERSION: 'v1'
   script:
     - echo "No services in project, docker/helm build skipped"
     - touch chart.env
@@ -19,6 +23,10 @@ cleanup:
     - when: never
 
 scheduled build:
+  variables:
+    JDK_VERSION: 'jdk25'
+    NODE_VERSION: 'node24'
+    MAVEN_IMAGE_VERSION: 'v1'
   script:
     - echo "No services in project, docker/helm build skipped"
     - touch chart.env
