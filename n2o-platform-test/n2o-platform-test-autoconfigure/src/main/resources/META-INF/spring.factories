@@ -1,4 +1,4 @@
-org.springframework.boot.env.EnvironmentPostProcessor=\
+org.springframework.boot.EnvironmentPostProcessor=\
 net.n2oapp.platform.test.autoconfigure.TestEnvPostProcessor
 
 # Application Listeners
