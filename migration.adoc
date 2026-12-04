@@ -40,8 +40,14 @@ JSON-конвертеры Spring MVC и автоконфигурируемых H
 ** Вместо `AuthRestTemplate` создайте `RestClient` и зарегистрируйте `AuthClientHttpRequestInterceptor` через `requestInterceptor(...)`, передав ему карту контекстов авторизации.
 * Стартер `n2o-platform-starter-ms` подключает экспорт трейсов через `spring-boot-starter-zipkin`.
 ** Перенесите адрес коллектора из `management.zipkin.tracing.endpoint` в `management.tracing.export.zipkin.endpoint`.
-** Для отключения экспорта и передачи контекста трассировки в Spring Boot используйте `management.tracing.export.enabled=false`. Для отключения только экспорта в Zipkin используйте `management.tracing.export.zipkin.enabled=false`.
-** Для отключения компонентов Brave в клиенте и сервере CXF сохраните `management.tracing.enabled=false`.
+** Перенесите значение `management.tracing.enabled` в `management.tracing.export.enabled`
+в конфигурации приложения, включая Consul и переменные окружения (`MANAGEMENT_TRACING_EXPORT_ENABLED`).
+Старый ключ удалён в Spring Boot 4.
+** `n2o-platform-starter-ms` по умолчанию задаёт `management.tracing.export.enabled=true`.
+При включённом переключателе и наличии бина `brave.Tracing` платформа подключает трассировку клиента и сервера CXF.
+Значение `false` отключает это подключение и стандартную автоконфигурацию экспорта и передачи контекста трассировки в Spring Boot.
+** Для отключения только отправки в Zipkin используйте `management.tracing.export.zipkin.enabled=false`.
+Явная настройка экспортёра имеет приоритет над общим переключателем при автоконфигурации этого экспортёра.
 * Стартер `n2o-platform-starter-quartz` подключает автоконфигурацию Liquibase.
 Для автоматического создания схемы Quartz на пустой БД подключите в приложении `org.liquibase:liquibase-core`
 и включите `quartz-db/changelog/quartz-init.xml` в основной changelog.
