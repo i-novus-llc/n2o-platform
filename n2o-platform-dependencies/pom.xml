@@ -13,7 +13,6 @@
     </parent>
 
     <properties>
-        <jakarta-api.version>3.1.0</jakarta-api.version>
         <swagger.version>5.11.8</swagger.version>
         <swagger-annotations.version>1.6.13</swagger-annotations.version>
         <cxf.version>4.2.3</cxf.version>
@@ -258,12 +257,6 @@
             </dependency>
 
             <!-- API -->
-            <dependency>
-                <groupId>jakarta.ws.rs</groupId>
-                <artifactId>jakarta.ws.rs-api</artifactId>
-                <version>${jakarta-api.version}</version>
-            </dependency>
-
             <dependency>
                 <groupId>io.swagger</groupId>
                 <artifactId>swagger-annotations</artifactId>
