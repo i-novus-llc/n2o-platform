@@ -19,6 +19,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.util.StringUtils;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,7 +34,7 @@ public class I18nAutoConfiguration {
     @ConditionalOnProperty(prefix = "i18n", name = "global.enabled", matchIfMissing = true)
     @EnableConfigurationProperties({I18nProperties.class})
     public static class GlobalMessageSourceConfiguration {
-        private I18nProperties i18nProperties;
+        private final I18nProperties i18nProperties;
 
         @Bean
         @ConfigurationProperties(prefix = "spring.messages")
@@ -50,12 +51,12 @@ public class I18nAutoConfiguration {
             ResourceBundleMessageSource messageSource = new ResourceBundleMessageSource();
             MessageSourceProperties properties = messageSourceProperties();
             messageSource.setBasenames(getBaseNames(properties));
-            if (properties.getEncoding() != null) {
-                messageSource.setDefaultEncoding(properties.getEncoding().name());
-            }
+            messageSource.setDefaultEncoding(properties.getEncoding().name());
             messageSource.setFallbackToSystemLocale(properties.isFallbackToSystemLocale());
-            Optional.ofNullable(properties.getCacheDuration())
-                    .ifPresent(duration -> messageSource.setCacheSeconds((int) duration.toSeconds()));
+            Duration cacheDuration = properties.getCacheDuration();
+            if (cacheDuration != null) {
+                messageSource.setCacheSeconds((int) cacheDuration.toSeconds());
+            }
             messageSource.setAlwaysUseMessageFormat(properties.isAlwaysUseMessageFormat());
             return messageSource;
         }
