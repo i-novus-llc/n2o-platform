@@ -58,6 +58,20 @@ class AuthRestTemplateTest {
         assertThat(token.getBody(), is("Basic dXNlcjpwYXNzd29yZA=="));
     }
 
+    @Test
+    void preservesExplicitAuthorizationHeader() {
+        String url = "http://localhost:" + port + "/resource";
+        RestClient client = restClient(Map.of(url, new BasicAuthClientContext("user", "password")));
+
+        String authorization = client.get()
+                .uri(url)
+                .headers(headers -> headers.setBearerAuth("explicit-token"))
+                .retrieve()
+                .body(String.class);
+
+        assertThat(authorization, is("Bearer explicit-token"));
+    }
+
     private RestClient restClient(Map<String, ClientContext> contextStorage) {
         return RestClient.builder()
                 .requestInterceptor(new AuthClientHttpRequestInterceptor(contextStorage))
