@@ -3,10 +3,11 @@ package net.n2oapp.platform.ms.autoconfigure.app;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.actuate.autoconfigure.endpoint.web.WebEndpointProperties;
-import org.springframework.boot.actuate.health.Status;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.health.contributor.Status;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.core.env.Environment;
 
 /**
@@ -18,6 +19,7 @@ import org.springframework.core.env.Environment;
                 "n2o.ms.loki.enabled=true" /// test that enabled loki doesn't fails app context load
         })
 @EnableAutoConfiguration
+@AutoConfigureTestRestTemplate
 class CloudDefaultPropertiesAutoConfigurationTest {
     @Autowired
     private TestRestTemplate restTemplate;

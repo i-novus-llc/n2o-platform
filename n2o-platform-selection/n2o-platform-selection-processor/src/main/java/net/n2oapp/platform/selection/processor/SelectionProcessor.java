@@ -29,9 +29,9 @@ public class SelectionProcessor extends AbstractProcessor {
     private static final String OVERRIDE_SELECTION_KEYS = "net.n2oapp.platform.selection.overrideSelectionKeys";
 
     private static final Set<String> SUPPORTED_OPTIONS = Set.of(
-        ADD_JACKSON_TYPING,
-        ADD_JAXRS_ANNOTATIONS,
-        OVERRIDE_SELECTION_KEYS
+            ADD_JACKSON_TYPING,
+            ADD_JAXRS_ANNOTATIONS,
+            OVERRIDE_SELECTION_KEYS
     );
 
     private Types types;
@@ -68,44 +68,68 @@ public class SelectionProcessor extends AbstractProcessor {
         return SUPPORTED_OPTIONS;
     }
 
+
     @Override
     public boolean process(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
+        generate(annotations, roundEnv);
+        return false;
+    }
+
+    private void generate(Set<? extends TypeElement> annotations, RoundEnvironment roundEnv) {
         if (annotations.isEmpty())
-            return false;
+            return;
         TypeElement selective = annotations.iterator().next();
         List<? extends Element> elements = new ArrayList<>(roundEnv.getElementsAnnotatedWith(selective));
-        if (elements.isEmpty())
-            return false;
-        for (Element element : elements) {
-            if (!valid(element))
-                return false;
-        }
+        if (elements.isEmpty() || !allValid(elements))
+            return;
         List<SelectionMeta> metalist = new ArrayList<>(elements.size());
         List<Map.Entry<Element, List<Element>>> toposort = toposort(elements);
-        Map<Element, SelectionMeta> index = new HashMap<>();
-        for (Map.Entry<Element, List<Element>> entry : toposort) {
-            if (init(metalist, entry))
-                return false;
-            index.put(entry.getKey(), metalist.getLast());
-        }
-        for (SelectionMeta meta : metalist) {
-            List<Element> children = toposort.stream().filter(elem -> elem.getKey().equals(meta.getTarget())).findFirst().orElseThrow().getValue();
-            meta.addChildren(metalist.stream().filter(other -> children.contains(other.getTarget())).collect(toList()));
-        }
+        Map<Element, SelectionMeta> index = initMetalist(metalist, toposort);
+        if (index == null)
+            return;
+        linkChildren(metalist, toposort);
         for (SelectionMeta meta : metalist) {
             processProperties(metalist, meta, index);
         }
         if (addJacksonTyping) {
-            for (SelectionMeta meta : metalist) {
-                if (!meta.getChildren().isEmpty()) {
-                    meta.addJacksonTyping();
-                }
-            }
+            addJacksonTypingToRoots(metalist);
         }
         for (SelectionMeta meta : metalist) {
             serialize(meta);
         }
-        return false;
+    }
+
+    private boolean allValid(List<? extends Element> elements) {
+        for (Element element : elements) {
+            if (!valid(element))
+                return false;
+        }
+        return true;
+    }
+
+    private Map<Element, SelectionMeta> initMetalist(List<SelectionMeta> metalist, List<Map.Entry<Element, List<Element>>> toposort) {
+        Map<Element, SelectionMeta> index = new HashMap<>();
+        for (Map.Entry<Element, List<Element>> entry : toposort) {
+            if (init(metalist, entry))
+                return null;
+            index.put(entry.getKey(), metalist.getLast());
+        }
+        return index;
+    }
+
+    private void linkChildren(List<SelectionMeta> metalist, List<Map.Entry<Element, List<Element>>> toposort) {
+        for (SelectionMeta meta : metalist) {
+            List<Element> children = toposort.stream().filter(elem -> elem.getKey().equals(meta.getTarget())).findFirst().orElseThrow().getValue();
+            meta.addChildren(metalist.stream().filter(other -> children.contains(other.getTarget())).collect(toList()));
+        }
+    }
+
+    private void addJacksonTypingToRoots(List<SelectionMeta> metalist) {
+        for (SelectionMeta meta : metalist) {
+            if (!meta.getChildren().isEmpty()) {
+                meta.addJacksonTyping();
+            }
+        }
     }
 
     private void processProperties(List<SelectionMeta> metalist, SelectionMeta meta, Map<Element, SelectionMeta> index) {
@@ -138,15 +162,15 @@ public class SelectionProcessor extends AbstractProcessor {
                 continue;
             try {
                 meta.addProperty(
-                    property.getName(),
-                    property.getMember(),
-                    property.getOriginalType(),
-                    mirror,
-                    nested,
-                    property.getCollectionType(),
-                    property.isJoined(),
-                    property.isWithNestedJoiner(),
-                    property.joinOnly()
+                        property.getName(),
+                        property.getMember(),
+                        property.getOriginalType(),
+                        mirror,
+                        nested,
+                        property.getCollectionType(),
+                        property.isJoined(),
+                        property.isWithNestedJoiner(),
+                        property.joinOnly()
                 );
             } catch (RawUseException _) {
                 processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw use unsupported", meta.getTarget());
@@ -184,15 +208,15 @@ public class SelectionProcessor extends AbstractProcessor {
         String name = member.getSimpleName().toString();
         try {
             meta.addProperty(
-                name,
-                member,
-                originalType,
-                type,
-                nested,
-                collectionType,
-                isJoined,
-                withNestedJoiner,
-                joinOnly
+                    name,
+                    member,
+                    originalType,
+                    type,
+                    nested,
+                    collectionType,
+                    isJoined,
+                    withNestedJoiner,
+                    joinOnly
             );
         } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw use unsupported", member);
@@ -241,8 +265,8 @@ public class SelectionProcessor extends AbstractProcessor {
         Element superType = ((DeclaredType) superclass).asElement();
         TypeMirror superErasure = types.erasure(superclass);
         if (
-            superType.getKind() == ElementKind.CLASS &&
-            !((TypeElement) superType).getQualifiedName().toString().equals("java.lang.Object")
+                superType.getKind() == ElementKind.CLASS &&
+                        !((TypeElement) superType).getQualifiedName().toString().equals("java.lang.Object")
         ) {
             Optional<SelectionMeta> opt = metalist.stream().filter(meta -> types.isSameType(superErasure, types.erasure(meta.getTarget().asType()))).findAny();
             if (opt.isEmpty()) {
