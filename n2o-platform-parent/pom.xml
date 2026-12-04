@@ -102,9 +102,6 @@
                             </configuration>
                         </execution>
                     </executions>
-                    <configuration>
-                        <executable>true</executable>
-                    </configuration>
                 </plugin>
                 <plugin>
                     <groupId>org.jacoco</groupId>

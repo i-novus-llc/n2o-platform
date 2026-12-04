@@ -1,5 +1,60 @@
 = Инструкции по миграции
 
+== 8.0.0
+* Переход на Spring Boot 4.1.1. Официальный миграционный гайд: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide
+* Ключевые обновления зависимостей:
+** CXF 4.1.3 => 4.2.3
+** Jakarta REST 3.1.0 => 4.0.0. Версией управляет BOM Spring Boot.
+** Spring Cloud Dependencies 2025.0.0 => 2025.1.2
+** *Важно!* Spring Boot 4 разнёс часть автоконфигураций по отдельным модулям, которые раньше подключались транзитивно. Могут понадобиться явные зависимости: `spring-boot-health` (health-индикаторы), `spring-boot-security` (`SecurityAutoConfiguration`), `spring-boot-liquibase` (`LiquibaseAutoConfiguration`), `spring-boot-jackson` (`JacksonAutoConfiguration`), `spring-boot-restclient` (`RestClient`/`RestClientCustomizer`), `spring-boot-micrometer-tracing-brave`.
+** *Важно!* Переехали пакеты (список неполный, актуально при прямых импортах): +
+`org.springframework.boot.actuate.health.*` => `org.springframework.boot.health.contributor.*` +
+`org.springframework.boot.actuate.autoconfigure.health.*` => `org.springframework.boot.health.autoconfigure.contributor.*` +
+`org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration` => `org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration` +
+`org.springframework.boot.autoconfigure.liquibase.LiquibaseAutoConfiguration` => `org.springframework.boot.liquibase.autoconfigure.LiquibaseAutoConfiguration` +
+`org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration` => `org.springframework.boot.security.autoconfigure.SecurityAutoConfiguration` +
+`org.springframework.boot.actuate.autoconfigure.security.servlet.EndpointRequest` => `org.springframework.boot.security.autoconfigure.actuate.web.servlet.EndpointRequest` +
+`org.springframework.boot.web.client.RestTemplateCustomizer` => `org.springframework.boot.restclient.RestTemplateCustomizer`
+** *Важно!* `SecurityAutoConfiguration` разделена на три класса: `SecurityAutoConfiguration`, `UserDetailsServiceAutoConfiguration`, `ServletWebSecurityAutoConfiguration`.
+Приложения, отключающие security через `@SpringBootApplication(exclude = SecurityAutoConfiguration.class)`,
+должны при полном отключении security исключить все три класса.
+** Сервисы актуатора доступны без авторизации при стандартной конфигурации платформы.
+Если приложение подключает Spring Security напрямую, добавьте `org.springframework.boot:spring-boot-security`,
+чтобы стартер применил это правило. Разграничение доступа предполагается средствами окружения.
+** `ResponseEntity.getStatusCodeValue()` удалён, использовать `getStatusCode().value()`.
+* Spring Boot 4 по умолчанию использует Jackson 3 для JSON. Для приложений с JAX-RS-автоконфигурацией платформы
+включён режим совместимости `spring.http.converters.preferred-json-mapper=jackson2`.
+JSON-конвертеры Spring MVC и автоконфигурируемых HTTP-клиентов Spring Boot используют тот же Jackson 2
+`cxfObjectMapper`, который платформа передаёт CXF и Feign. Это сохраняет прежний формат JSON,
+включая пропуск полей со значением `null`, формат дат и настройки из `MapperConfigurer`.
+** Чтобы использовать Jackson 3 в HTTP-конвертерах Spring Boot, задайте
+`spring.http.converters.preferred-json-mapper=jackson` в конфигурации приложения.
+При таком переопределении CXF и Feign продолжают использовать `cxfObjectMapper` и настройки `MapperConfigurer`.
+** Режим совместимости временный. Spring Boot пометил автоконфигурацию HTTP-конвертеров Jackson 2
+устаревшей с версии 4.0 и запланировал её удаление в 4.3.
+* `RestTemplate` заменён на `RestClient`.
+*Важно!* Бин `clientLoaderRestTemplate` переименован в `clientLoaderRestClient`,
+`RestTemplateCustomizer` заменён на `RestClientCustomizer`;
+конструкторы `RestClientLoader`/`JsonClientLoader` теперь принимают `RestClient` вместо `RestOperations`.
+** Для доступа к клиенту загрузчика вызывайте `getRestClient()` вместо `getRestTemplate()`.
+** Вместо `AuthRestTemplate` создайте `RestClient` и зарегистрируйте `AuthClientHttpRequestInterceptor` через `requestInterceptor(...)`, передав ему карту контекстов авторизации.
+* Стартер `n2o-platform-starter-ms` подключает экспорт трейсов через `spring-boot-starter-zipkin`.
+** Перенесите адрес коллектора из `management.zipkin.tracing.endpoint` в `management.tracing.export.zipkin.endpoint`.
+** Перенесите значение `management.tracing.enabled` в `management.tracing.export.enabled`
+в конфигурации приложения, включая Consul и переменные окружения (`MANAGEMENT_TRACING_EXPORT_ENABLED`).
+Старый ключ удалён в Spring Boot 4.
+** `n2o-platform-starter-ms` по умолчанию задаёт `management.tracing.export.enabled=true`.
+При включённом переключателе и наличии бина `brave.Tracing` платформа подключает трассировку клиента и сервера CXF.
+Значение `false` отключает это подключение и стандартную автоконфигурацию экспорта и передачи контекста трассировки в Spring Boot.
+** Для отключения только отправки в Zipkin используйте `management.tracing.export.zipkin.enabled=false`.
+Явная настройка экспортёра имеет приоритет над общим переключателем при автоконфигурации этого экспортёра.
+* Стартер `n2o-platform-starter-quartz` подключает автоконфигурацию Liquibase.
+Для автоматического создания схемы Quartz на пустой БД подключите в приложении `org.liquibase:liquibase-core`
+и включите `quartz-db/changelog/quartz-init.xml` в основной changelog.
+* Spring Boot 4 удалил поддержку встроенных скриптов запуска JAR.
+Если приложение раньше запускалось командой `./app.jar`, используйте `java -jar app.jar`.
+
+
 == 7.2.0
 * Из платформы исключён модуль `n2o-platform-web`, который использовался для трансляции пользовательских ошибок (`UserException`)
 от бекенда на фронтенд и отображение стектрейса на UI при непредвиденных ошибках REST-сервисов.
@@ -8,29 +63,30 @@
 может отображаться статус 500 ("Внутренняя ошибка").
 
 Чтобы вернуть старое поведение вместо стартера `n2o-platform-web` подключите `n2o-boot-starter`.
-```xml
+[source,xml]
+----
 <dependency>
     <groupId>net.n2oapp.framework</groupId>
     <artifactId>n2o-boot-starter</artifactId>
     <version>${n2o.version}</version>
 </dependency>
-```
+----
 * Из dependency management платформы удалены зависимости N2O Framework
 (`n2o-spring-boot-starter`, `n2o-api`, `n2o-engine`, `n2o-config`, `n2o-access`) и свойство `n2o.version`.
-* Обновлён Spring Boot 3.5.3=>3.5.15
-* Обновлён Spring Cloud Dependencies 2025.0.0=>2025.0.3.
-Вместе с BOM обновляются версии `spring-cloud-*` 4.3.0=>4.3.3 и `feign` 13.6=>13.6.1.
+* Обновлён Spring Boot 3.5.3 => 3.5.15
+* Обновлён Spring Cloud Dependencies 2025.0.0 => 2025.0.3.
+Вместе с BOM обновляются версии `spring-cloud-*` 4.3.0 => 4.3.3 и `feign` 13.6 => 13.6.1.
 
 == 7.0.0
 * Переход на Java 21.
 * Ключевые обновления зависимостей:
-** Spring Boot 3.2=>3.5
+** Spring Boot 3.2 => 3.5
 *** https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.5-Release-Notes
 *** https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.4-Release-Notes
 *** https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-3.3-Release-Notes
-** Spring Cloud Dependencies 2023.0.3=>2025.0.0
-** loki-logback-appender 1.4.0=>2.0.0. Изменена xml схема конфигурации. Изменены дефолтные значения настроек. Добавлена настройка n2o.ms.loki.batch.size с дефолтным значением 1000. Данная настройка определяет количество сообщений в пакетах, отправляемых в Loki.
-** liquibase 4.24.0=>4.31.1.
+** Spring Cloud Dependencies 2023.0.3 => 2025.0.0
+** loki-logback-appender 1.4.0 => 2.0.0. Изменена xml схема конфигурации. Изменены дефолтные значения настроек. Добавлена настройка n2o.ms.loki.batch.size с дефолтным значением 1000. Данная настройка определяет количество сообщений в пакетах, отправляемых в Loki.
+** liquibase 4.24.0 => 4.31.1.
 *** *Важно!* Начиная с версии liquibase 4.30, была добавлена настройка `analytic-enabled` https://docs.liquibase.com/parameters/analytics-enabled.html. Данная настройка представлена в Spring Boot 3.5 в виде `spring.liquibase.analytics-enabled`. Эта настройка по дефолту true для бесплатной версии liquibase, что приводит к отправке аналитических данных о миграциях на сервера liquibase. Настройка была по дефолту отключена в стартерах n2-platform-starter-ms и n2-platform-starter-db-audit. Приложения, не использующие данные стартеры, должны явно указывать в конфигурациях `spring.liquibase.analytics-enabled=false`.
 *** https://loki4j.github.io/loki-logback-appender/docs/migration
 * *Важно!* Изменено поведение Spring data jpa: методы репозиториев, наследующиеся от JpaRepository<T, ID>, с @Query аннотациями на базе JPQL запросов должны начинать извлечение данных в конструкциях from от сущности T из сигнатуры JpaRepository.

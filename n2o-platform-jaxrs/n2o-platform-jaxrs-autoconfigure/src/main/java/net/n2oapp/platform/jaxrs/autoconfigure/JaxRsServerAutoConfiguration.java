@@ -4,6 +4,7 @@ import brave.Tracing;
 import io.swagger.v3.oas.models.security.OAuthFlow;
 import io.swagger.v3.oas.models.security.OAuthFlows;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import jakarta.validation.ValidatorFactory;
 import net.n2oapp.platform.i18n.Messages;
 import net.n2oapp.platform.jaxrs.MessageExceptionMapper;
 import net.n2oapp.platform.jaxrs.ViolationRestExceptionMapper;
@@ -13,6 +14,7 @@ import org.apache.cxf.ext.logging.LoggingOutInterceptor;
 import org.apache.cxf.jaxrs.openapi.OpenApiFeature;
 import org.apache.cxf.jaxrs.swagger.ui.SwaggerUiConfig;
 import org.apache.cxf.jaxrs.validation.JAXRSBeanValidationInInterceptor;
+import org.apache.cxf.spring.boot.autoconfigure.CxfAutoConfiguration;
 import org.apache.cxf.spring.boot.autoconfigure.CxfProperties;
 import org.apache.cxf.tracing.brave.jaxrs.BraveFeature;
 import org.apache.cxf.transport.servlet.CXFServlet;
@@ -20,14 +22,10 @@ import org.apache.cxf.validation.BeanValidationInInterceptor;
 import org.apache.cxf.validation.BeanValidationProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.AutoConfigureBefore;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
+import org.springframework.boot.autoconfigure.condition.*;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
-
-import jakarta.validation.ValidatorFactory;
+import org.springframework.context.annotation.Configuration;
 
 import java.util.Map;
 import java.util.Set;
@@ -35,10 +33,10 @@ import java.util.Set;
 /**
  * Автоматическая конфигурация REST сервисов
  */
-@AutoConfiguration
+@AutoConfiguration(before = CxfAutoConfiguration.class,
+        afterName = "org.springframework.boot.micrometer.tracing.brave.autoconfigure.BraveAutoConfiguration")
 @ConditionalOnWebApplication
 @ConditionalOnClass({ SpringBus.class, CXFServlet.class })
-@AutoConfigureBefore(org.apache.cxf.spring.boot.autoconfigure.CxfAutoConfiguration.class)
 @EnableConfigurationProperties(JaxRsProperties.class)
 public class JaxRsServerAutoConfiguration {
 
@@ -143,10 +141,15 @@ public class JaxRsServerAutoConfiguration {
         return new MessageExceptionMapper(messages);
     }
 
-    @Bean
-    @ConditionalOnProperty(value = {"management.tracing.enabled"})
-    BraveFeature braveFeature(Tracing brave) {
-        return new BraveFeature(brave);
+    @Configuration(proxyBeanMethods = false)
+    @ConditionalOnClass({Tracing.class, BraveFeature.class})
+    @ConditionalOnBean(Tracing.class)
+    @ConditionalOnBooleanProperty("management.tracing.export.enabled")
+    static class BraveServerConfiguration {
+        @Bean
+        BraveFeature braveFeature(Tracing brave) {
+            return new BraveFeature(brave);
+        }
     }
 
     @Bean
