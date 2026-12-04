@@ -22,6 +22,16 @@
 Если приложение подключает Spring Security напрямую, добавьте `org.springframework.boot:spring-boot-security`,
 чтобы стартер применил это правило. Разграничение доступа предполагается средствами окружения.
 ** `ResponseEntity.getStatusCodeValue()` удалён, использовать `getStatusCode().value()`.
+* Spring Boot 4 по умолчанию использует Jackson 3 для JSON. Для приложений с JAX-RS-автоконфигурацией платформы
+включён режим совместимости `spring.http.converters.preferred-json-mapper=jackson2`.
+JSON-конвертеры Spring MVC и автоконфигурируемых HTTP-клиентов Spring Boot используют тот же Jackson 2
+`cxfObjectMapper`, который платформа передаёт CXF и Feign. Это сохраняет прежний формат JSON,
+включая пропуск полей со значением `null`, формат дат и настройки из `MapperConfigurer`.
+** Чтобы использовать Jackson 3 в HTTP-конвертерах Spring Boot, задайте
+`spring.http.converters.preferred-json-mapper=jackson` в конфигурации приложения.
+При таком переопределении CXF и Feign продолжают использовать `cxfObjectMapper` и настройки `MapperConfigurer`.
+** Режим совместимости временный. Spring Boot пометил автоконфигурацию HTTP-конвертеров Jackson 2
+устаревшей с версии 4.0 и запланировал её удаление в 4.3.
 * `RestTemplate` заменён на `RestClient`.
 *Важно!* Бин `clientLoaderRestTemplate` переименован в `clientLoaderRestClient`,
 `RestTemplateCustomizer` заменён на `RestClientCustomizer`;
