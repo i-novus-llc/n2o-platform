@@ -4,8 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -43,7 +41,7 @@ public class LoaderStarter {
             }
             report.getFails().forEach(fail ->
                     logger.debug(String.format("Loading %s failed by %s",
-                            fail.getCommand().getTarget(), fail.getException().getMessage()),
+                                    fail.getCommand().getTarget(), fail.getException().getMessage()),
                             fail.getException()));
             if (retries > 0) {
                 logger.info("Failed loaders will start again in {} seconds. {} tries remaining..",

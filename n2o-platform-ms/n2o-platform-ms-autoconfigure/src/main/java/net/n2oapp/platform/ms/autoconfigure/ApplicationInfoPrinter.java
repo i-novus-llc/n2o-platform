@@ -13,11 +13,15 @@ public class ApplicationInfoPrinter implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(ApplicationInfoPrinter.class);
 
-    private static final String APP_INFO_TEMPLATE = "\n\nApplication info:"
-            + "\n\tgroupId: %s"
-            + "\n\tartifactId: %s"
-            + "\n\tversion: %s"
-            + "\n\tbuilt at: %s\n";
+    private static final String APP_INFO_TEMPLATE = """
+
+
+            Application info:
+            \tgroupId: %s
+            \tartifactId: %s
+            \tversion: %s
+            \tbuilt at: %s
+            """;
 
     public ApplicationInfoPrinter(BuildProperties buildProperties) {
         this.buildProperties = buildProperties;

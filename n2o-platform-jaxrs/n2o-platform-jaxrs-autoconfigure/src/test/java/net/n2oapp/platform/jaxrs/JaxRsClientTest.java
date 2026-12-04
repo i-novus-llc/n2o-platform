@@ -1,6 +1,7 @@
 package net.n2oapp.platform.jaxrs;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import jakarta.ws.rs.core.MultivaluedHashMap;
 import net.n2oapp.platform.i18n.UserException;
 import net.n2oapp.platform.jaxrs.api.*;
 import net.n2oapp.platform.jaxrs.impl.SomeRestImpl;
@@ -17,7 +18,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Sort;
 import org.springframework.util.ReflectionUtils;
 
-import jakarta.ws.rs.core.MultivaluedHashMap;
 import java.lang.reflect.Method;
 import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;

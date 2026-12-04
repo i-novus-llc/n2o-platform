@@ -22,7 +22,7 @@ final class ProcessorUtil {
             DeclaredType superclass = (DeclaredType) asTypeElem.getSuperclass();
             Element superelem = superclass.asElement();
             if (superelem.getAnnotation(Selective.class) != null) {
-                graph.compute(superelem, (ignored, list) -> {
+                graph.compute(superelem, (_, list) -> {
                     if (list == null)
                         return new ArrayList<>(Collections.singletonList(elem));
                     list.add(elem);

@@ -31,11 +31,11 @@ public class ListConverter implements TypedParamConverter<List> {
     }
 
     public ListConverter(Type genericType, ObjectMapper mapper) {
-        Class valueClass = null;
-        if (genericType instanceof ParameterizedType &&
-                ((ParameterizedType) genericType).getActualTypeArguments().length > 0 &&
-                ((ParameterizedType) genericType).getActualTypeArguments()[0] instanceof Class)
-            valueClass = (Class) ((ParameterizedType) genericType).getActualTypeArguments()[0];
+        Class valueClass;
+        if (genericType instanceof ParameterizedType parameterizedType &&
+                parameterizedType.getActualTypeArguments().length > 0 &&
+                parameterizedType.getActualTypeArguments()[0] instanceof Class<?> vc)
+            valueClass = vc;
         else
             valueClass = Object.class;
 

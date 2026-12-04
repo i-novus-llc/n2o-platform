@@ -1,6 +1,26 @@
 = Инструкции по миграции
 
 == 8.0.0
+* Переход на Java 25.
+* Ключевые обновления зависимостей:
+** jacoco-maven-plugin 0.8.11 => 0.8.14. Версия 0.8.11 не умеет инструментировать байткод Java 25 и
+падает с `Unsupported class file major version 69`.
+* *Важно!* Начиная с JDK 23, `javac` запускает обработку аннотаций только при явной настройке или включении этой обработки.
+Проверьте конфигурацию процессоров, которые раньше обнаруживались в classpath автоматически.
+Если прикладной проект генерирует Q-классы через QueryDSL, явно укажите `JPAAnnotationProcessor` в `maven-compiler-plugin`.
+Иначе компиляция может завершиться ошибкой из-за отсутствующих Q-классов.
++
+[source,xml]
+----
+<annotationProcessors>
+    <annotationProcessor>
+        com.querydsl.apt.jpa.JPAAnnotationProcessor
+    </annotationProcessor>
+</annotationProcessors>
+----
++
+Пример настройки есть в `pom.xml` модуля `n2o-platform-seek-paging`.
+
 * Переход на Spring Boot 4.1.1. Официальный миграционный гайд: https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide
 * Ключевые обновления зависимостей:
 ** CXF 4.1.3 => 4.2.3

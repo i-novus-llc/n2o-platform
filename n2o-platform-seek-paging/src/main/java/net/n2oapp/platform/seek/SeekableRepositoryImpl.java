@@ -8,6 +8,7 @@ import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.*;
 import com.querydsl.jpa.JPQLQuery;
 import com.querydsl.jpa.impl.JPAQuery;
+import jakarta.persistence.EntityManager;
 import net.n2oapp.platform.jaxrs.seek.*;
 import org.joda.convert.StringConvert;
 import org.springframework.beans.factory.BeanCreationException;
@@ -19,7 +20,6 @@ import org.springframework.data.jpa.repository.support.QuerydslJpaPredicateExecu
 import org.springframework.data.querydsl.EntityPathResolver;
 import org.springframework.util.CollectionUtils;
 
-import jakarta.persistence.EntityManager;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;

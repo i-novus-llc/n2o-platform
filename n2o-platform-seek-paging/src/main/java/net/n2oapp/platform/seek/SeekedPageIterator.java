@@ -85,11 +85,11 @@ public class SeekedPageIterator<T, S extends Seekable> implements Iterator<Seeke
         List<T> content = next.getContent();
         if (!content.isEmpty()) {
             if (forward) {
-                setPivots.accept(seekable, pivotsMaker.apply(content.get(content.size() - 1), orders));
+                setPivots.accept(seekable, pivotsMaker.apply(content.getLast(), orders));
                 if (seekable.getPage() == FIRST)
                     setPage.accept(seekable, NEXT);
             } else {
-                setPivots.accept(seekable, pivotsMaker.apply(content.get(0), orders));
+                setPivots.accept(seekable, pivotsMaker.apply(content.getFirst(), orders));
                 if (seekable.getPage() == LAST)
                     setPage.accept(seekable, PREV);
             }
@@ -171,7 +171,7 @@ public class SeekedPageIterator<T, S extends Seekable> implements Iterator<Seeke
         BiConsumer<? super S, List<SeekPivot>> setPivots,
         S seekable
     ) {
-        return from(pageSource, (t, unused) -> pivotsMaker.apply(t), setPage, setPivots, seekable);
+        return from(pageSource, (t, _) -> pivotsMaker.apply(t), setPage, setPivots, seekable);
     }
 
     public static <T, S extends SeekRequest> SeekedPageIterator<T, S> from(
@@ -179,7 +179,7 @@ public class SeekedPageIterator<T, S extends Seekable> implements Iterator<Seeke
         Function<? super T, List<SeekPivot>> pivotsMaker,
         S request
     ) {
-        return from(pageSource, (t, unused) -> pivotsMaker.apply(t), SeekRequest::setPage, SeekRequest::setPivots, request);
+        return from(pageSource, (t, _) -> pivotsMaker.apply(t), SeekRequest::setPage, SeekRequest::setPivots, request);
     }
 
     public static class ReflectionPivotsMaker<T> implements BiFunction<T, List<Sort.Order>, List<SeekPivot>> {

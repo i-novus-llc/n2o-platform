@@ -21,7 +21,7 @@ import static java.util.stream.Collectors.toList;
 import static net.n2oapp.platform.selection.processor.ProcessorUtil.toposort;
 
 @SupportedAnnotationTypes("net.n2oapp.platform.selection.api.Selective")
-@SupportedSourceVersion(SourceVersion.RELEASE_21)
+@SupportedSourceVersion(SourceVersion.RELEASE_25)
 public class SelectionProcessor extends AbstractProcessor {
 
     private static final String ADD_JACKSON_TYPING = "net.n2oapp.platform.selection.addJacksonTyping";
@@ -29,9 +29,9 @@ public class SelectionProcessor extends AbstractProcessor {
     private static final String OVERRIDE_SELECTION_KEYS = "net.n2oapp.platform.selection.overrideSelectionKeys";
 
     private static final Set<String> SUPPORTED_OPTIONS = Set.of(
-        ADD_JACKSON_TYPING,
-        ADD_JAXRS_ANNOTATIONS,
-        OVERRIDE_SELECTION_KEYS
+            ADD_JACKSON_TYPING,
+            ADD_JAXRS_ANNOTATIONS,
+            OVERRIDE_SELECTION_KEYS
     );
 
     private Types types;
@@ -112,7 +112,7 @@ public class SelectionProcessor extends AbstractProcessor {
         for (Map.Entry<Element, List<Element>> entry : toposort) {
             if (init(metalist, entry))
                 return null;
-            index.put(entry.getKey(), metalist.get(metalist.size() - 1));
+            index.put(entry.getKey(), metalist.getLast());
         }
         return index;
     }
@@ -162,17 +162,17 @@ public class SelectionProcessor extends AbstractProcessor {
                 continue;
             try {
                 meta.addProperty(
-                    property.getName(),
-                    property.getMember(),
-                    property.getOriginalType(),
-                    mirror,
-                    nested,
-                    property.getCollectionType(),
-                    property.isJoined(),
-                    property.isWithNestedJoiner(),
-                    property.joinOnly()
+                        property.getName(),
+                        property.getMember(),
+                        property.getOriginalType(),
+                        mirror,
+                        nested,
+                        property.getCollectionType(),
+                        property.isJoined(),
+                        property.isWithNestedJoiner(),
+                        property.joinOnly()
                 );
-            } catch (RawUseException ignored) {
+            } catch (RawUseException _) {
                 processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw use unsupported", meta.getTarget());
             }
         }
@@ -208,17 +208,17 @@ public class SelectionProcessor extends AbstractProcessor {
         String name = member.getSimpleName().toString();
         try {
             meta.addProperty(
-                name,
-                member,
-                originalType,
-                type,
-                nested,
-                collectionType,
-                isJoined,
-                withNestedJoiner,
-                joinOnly
+                    name,
+                    member,
+                    originalType,
+                    type,
+                    nested,
+                    collectionType,
+                    isJoined,
+                    withNestedJoiner,
+                    joinOnly
             );
-        } catch (RawUseException ignored) {
+        } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw use unsupported", member);
         }
     }
@@ -265,8 +265,8 @@ public class SelectionProcessor extends AbstractProcessor {
         Element superType = ((DeclaredType) superclass).asElement();
         TypeMirror superErasure = types.erasure(superclass);
         if (
-            superType.getKind() == ElementKind.CLASS &&
-            !((TypeElement) superType).getQualifiedName().toString().equals("java.lang.Object")
+                superType.getKind() == ElementKind.CLASS &&
+                        !((TypeElement) superType).getQualifiedName().toString().equals("java.lang.Object")
         ) {
             Optional<SelectionMeta> opt = metalist.stream().filter(meta -> types.isSameType(superErasure, types.erasure(meta.getTarget().asType()))).findAny();
             if (opt.isEmpty()) {
@@ -278,7 +278,7 @@ public class SelectionProcessor extends AbstractProcessor {
         GenericSignature signature;
         try {
             signature = getGenericSignature(element, (DeclaredType) element.asType());
-        } catch (RawUseException ignored) {
+        } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw type usage not supported", element);
             return true;
         }
@@ -288,7 +288,7 @@ public class SelectionProcessor extends AbstractProcessor {
         SelectionMeta result;
         try {
             result = new SelectionMeta(element, parent, !entry.getValue().isEmpty(), signature, types, prefix);
-        } catch (RawUseException ignored) {
+        } catch (RawUseException _) {
             processingEnv.getMessager().printMessage(Diagnostic.Kind.ERROR, "Raw type inheritance not permitted", element);
             return true;
         }

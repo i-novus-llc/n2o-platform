@@ -23,12 +23,12 @@ public class MapConverter implements TypedParamConverter<Map> {
     }
 
     public MapConverter(Type genericType, ObjectMapper mapper) {
-        Class valueClass = null;
+        Class valueClass;
 
-        if (genericType instanceof ParameterizedType &&
-                ((ParameterizedType) genericType).getActualTypeArguments().length >= 2 &&
-                ((ParameterizedType) genericType).getActualTypeArguments()[1] instanceof Class)
-            valueClass = (Class)((ParameterizedType) genericType).getActualTypeArguments()[1];
+        if (genericType instanceof ParameterizedType parameterizedType &&
+                parameterizedType.getActualTypeArguments().length >= 2 &&
+                parameterizedType.getActualTypeArguments()[1] instanceof Class<?> vc)
+            valueClass = vc;
         else
             valueClass = Object.class;
 

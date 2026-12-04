@@ -17,8 +17,8 @@ public class ViolationRestExceptionMapper implements RestExceptionMapper<Validat
 
     @Override
     public RestMessage toMessage(ValidationException exception) {
-        if (exception instanceof ConstraintViolationException) {
-            Set<ConstraintViolation<?>> constraintViolations = ((ConstraintViolationException)exception).getConstraintViolations();
+        if (exception instanceof ConstraintViolationException cve) {
+            Set<ConstraintViolation<?>> constraintViolations = cve.getConstraintViolations();
             List<RestMessage.ConstraintViolationError> errors = new ArrayList<>();
             for (ConstraintViolation<?> c : constraintViolations) {
                 RestMessage.ConstraintViolationError constraintViolationError = new RestMessage.ConstraintViolationError(
