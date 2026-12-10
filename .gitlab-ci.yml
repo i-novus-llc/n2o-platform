@@ -1,6 +1,6 @@
 include:
   - project: ${PIPELINE_REPOSITORY_PREFIX}devenv/gitlab/pipelines
-    ref: 4.0.3
+    ref: 6.1.0
     file:
       - merge-request.gitlab-ci.yml
       - scheduled-checks.gitlab-ci.yml
