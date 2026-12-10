@@ -4,6 +4,7 @@ include:
     file:
       - merge-request.gitlab-ci.yml
       - scheduled-checks.gitlab-ci.yml
+      - release.gitlab-ci.yml
 
 build and verify:
   variables:
